@@ -11,6 +11,7 @@ import kotlinx.coroutines.withContext
 class BookRepository(
     private val bookDao: BookDao,
     private val booksApi: BooksApi,
+    private val booksJsonUrl: String = BOOKS_JSON_URL,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     fun observeBooks(): Flow<List<BookEntity>> = bookDao.observeBooks()
@@ -19,7 +20,7 @@ class BookRepository(
 
     suspend fun refresh(): Result<Unit> = withContext(ioDispatcher) {
         try {
-            val remote = booksApi.getBooks(BOOKS_JSON_URL)
+            val remote = booksApi.getBooks(booksJsonUrl)
             bookDao.upsertAll(remote.map { it.toEntity() })
             Result.success(Unit)
         } catch (e: Exception) {

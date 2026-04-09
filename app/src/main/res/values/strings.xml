@@ -3,6 +3,8 @@
     <string name="book_list_title">Books</string>
     <string name="book_detail_title">Book details</string>
     <string name="book_list_empty">No books yet. Pull to refresh or use the refresh action.</string>
+    <string name="book_list_no_matches">No books match your search.</string>
+    <string name="search_hint">Search title, author, or status</string>
     <string name="action_refresh">Refresh</string>
     <string name="book_detail_missing">This book is not available offline yet.</string>
     <string name="detail_author_label">Author: %1$s</string>

@@ -6,26 +6,24 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.techguy.vaxcare.R
-import com.techguy.vaxcare.VaxCareApplication
 import com.techguy.vaxcare.data.local.BookEntity
 import com.techguy.vaxcare.databinding.FragmentBookDetailBinding
 import com.techguy.vaxcare.ui.list.BookListFragment
 import kotlinx.coroutines.launch
+import org.koin.androidx.viewmodel.ext.android.viewModel
+import org.koin.core.parameter.parametersOf
 
 class BookDetailFragment : Fragment() {
 
     private var _binding: FragmentBookDetailBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: BookDetailViewModel by viewModels {
-        val app = requireActivity().application as VaxCareApplication
-        val bookId = requireArguments().getInt(BookListFragment.ARG_BOOK_ID)
-        BookDetailViewModel.Factory(app.bookRepository, bookId)
+    private val viewModel: BookDetailViewModel by viewModel {
+        parametersOf(requireArguments().getInt(BookListFragment.ARG_BOOK_ID))
     }
 
     override fun onCreateView(

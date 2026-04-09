@@ -10,8 +10,8 @@ import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.core.view.MenuProvider
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -19,19 +19,16 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
 import com.techguy.vaxcare.R
-import com.techguy.vaxcare.VaxCareApplication
 import com.techguy.vaxcare.databinding.FragmentBookListBinding
 import kotlinx.coroutines.launch
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class BookListFragment : Fragment() {
 
     private var _binding: FragmentBookListBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: BookListViewModel by viewModels {
-        val app = requireActivity().application as VaxCareApplication
-        BookListViewModel.Factory(app.bookRepository)
-    }
+    private val viewModel: BookListViewModel by viewModel()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -53,6 +50,11 @@ class BookListFragment : Fragment() {
         }
         binding.recycler.layoutManager = LinearLayoutManager(requireContext())
         binding.recycler.adapter = adapter
+
+        binding.searchInput.setText(viewModel.searchQuery.value)
+        binding.searchInput.doAfterTextChanged { text ->
+            viewModel.onSearchQueryChanged(text?.toString().orEmpty())
+        }
 
         binding.swipeRefresh.setOnRefreshListener { viewModel.onPullToRefresh() }
 
@@ -79,9 +81,19 @@ class BookListFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    viewModel.books.collect { books ->
-                        adapter.submitList(books)
-                        binding.emptyView.isVisible = books.isEmpty()
+                    viewModel.display.collect { display ->
+                        adapter.submitList(display.items)
+                        val empty = display.items.isEmpty()
+                        binding.emptyView.isVisible = empty
+                        if (empty) {
+                            binding.emptyView.text = getString(
+                                if (display.emptyKind == BookListDisplay.EmptyKind.NoSearchMatches) {
+                                    R.string.book_list_no_matches
+                                } else {
+                                    R.string.book_list_empty
+                                },
+                            )
+                        }
                     }
                 }
                 launch {
