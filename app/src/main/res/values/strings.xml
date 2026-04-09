@@ -1,3 +1,15 @@
 <resources>
     <string name="app_name">VaxCare</string>
+    <string name="book_list_title">Books</string>
+    <string name="book_detail_title">Book details</string>
+    <string name="book_list_empty">No books yet. Pull to refresh or use the refresh action.</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="book_detail_missing">This book is not available offline yet.</string>
+    <string name="detail_author_label">Author: %1$s</string>
+    <string name="detail_status_label">Status: %1$s</string>
+    <string name="detail_fee_label">Fee: %1$.2f</string>
+    <string name="detail_last_edited_label">Last edited: %1$s</string>
+    <string name="detail_checked_in">Checked in: %1$s</string>
+    <string name="detail_checked_out">Checked out: %1$s</string>
+    <string name="detail_due_date">Due: %1$s</string>
 </resources>
